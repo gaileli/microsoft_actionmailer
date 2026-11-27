@@ -10,6 +10,12 @@ module MicrosoftActionmailer
                  "contentType": attachment.content_type,
                  "contentBytes": Base64.encode64(attachment.body.raw_source)
                }
+        # Inline attachments (attachments.inline[...]) are referenced from the HTML body as
+        # src="cid:<cid>"; Graph needs the matching contentId and isInline to embed them.
+        if attachment.inline?
+          data[:isInline] = true
+          data[:contentId] = attachment.cid
+        end
         attachment_list << data
       end
 
